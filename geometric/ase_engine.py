@@ -40,6 +40,12 @@ class EngineASE(Engine):
     @classmethod
     def from_calculator_constructor(cls, molecule: Molecule, calculator, *args, **kwargs):
         if calculator.__name__=='FAIRChemCalculator':
+            charge = kwargs.get("charge", 0)
+            mult = kwargs.pop("mult", 1)
+            obj = cls(molecule, calculator(*args, **kwargs))
+            obj.ase_atoms.info["charge"]=charge
+            obj.ase_atoms.info["spin"] = mult
+        elif calculator.__name__=='QChem':
             charge = kwargs.pop("charge", 0)
             mult = kwargs.pop("mult", 1)
             obj = cls(molecule, calculator(*args, **kwargs))
@@ -69,19 +75,20 @@ class EngineASE(Engine):
 
         # import the module of the calculator
         if module_name=='fairchem.core' and class_name=='FAIRChemCalculator':
-            print('Using calculator from Fairchem-core')
+            print('Using calculator from Fairchem-core',flush=True)
             module = importlib.import_module(module_name)
             calc_class = getattr(module, class_name)
             from fairchem.core import pretrained_mlip
-            #basemodel = "uma-m-1p1"
-            basemodel = "uma-s-1p1"
+            basemodel = "uma-m-1p1"
+            #basemodel = "uma-s-1p1"
             #basemodel = "uma-s-1p2p1"
             model_path='/groups/sterling/share_your_stuff/for_everyone/fairchem_models'
             pretrained_mlip.CACHE_DIR = model_path
-            predictor = pretrained_mlip.get_predict_unit(basemodel,inference_settings='high-precision', cache_dir=model_path, device="cuda")
+            predictor = pretrained_mlip.get_predict_unit(basemodel,inference_settings='high-precision', 
+            cache_dir=model_path, device="cuda")
             args = args + (predictor,)
             kwargs["task_name"] = "omol"
-            print('Model loading and definitions of additional parameters completed')
+            print(f'{basemodel} model loading and definitions of additional parameters completed',flush=True)
 
             
         else:

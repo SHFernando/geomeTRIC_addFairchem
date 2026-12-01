@@ -504,7 +504,10 @@ class Optimizer(object):
         invMW_v = np.dot(MWGMat, v) # Inverse mass-weighted vector
         # Normalization factor
         N = 1 / np.sqrt(np.dot(v.T, np.dot(MWGMat, v)))
-        self.IRC_stepsize = self.trust * ang2bohr * self.IRC_adjfactor
+        if self.Iteration == 0:
+            self.IRC_stepsize = self.trust * ang2bohr * self.IRC_adjfactor 
+        else:
+            self.IRC_stepsize = self.trust * ang2bohr * self.IRC_adjfactor
         # Step towards the pivot point
         dy_to_pivot = -0.5*self.IRC_stepsize*N*invMW_v
 
